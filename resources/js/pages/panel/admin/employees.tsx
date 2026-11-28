@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import type { FormEvent, MouseEvent, ReactNode } from 'react';
 import { PanelPagination } from '@/components/panel/panel-pagination';
@@ -376,14 +376,21 @@ function Employees({
                 <p className="text-sm text-ink-muted">
                     {employees.total} karyawan
                 </p>
-                <Button
-                    ref={add}
-                    size="lg"
-                    type="button"
-                    onClick={(event) => open(event, { kind: 'create' })}
-                >
-                    Tambah karyawan
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" size="lg" asChild>
+                        <Link href="/panel/admin/employees/import">
+                            Impor Excel
+                        </Link>
+                    </Button>
+                    <Button
+                        ref={add}
+                        size="lg"
+                        type="button"
+                        onClick={(event) => open(event, { kind: 'create' })}
+                    >
+                        Tambah karyawan
+                    </Button>
+                </div>
             </div>
             <form
                 onSubmit={applyFilters}

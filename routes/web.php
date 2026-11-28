@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Panel\Admin\DepartmentController;
 use App\Http\Controllers\Panel\Admin\EmployeeController;
+use App\Http\Controllers\Panel\Admin\EmployeeImportController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\OvertimeFormController as PanelOvertimeFormController;
@@ -62,6 +63,9 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
 
     Route::get('/employees', [EmployeeController::class, 'index'])->can('viewMaster', Employee::class)->name('employees.index');
     Route::post('/employees', [EmployeeController::class, 'store'])->can('create', Employee::class)->name('employees.store');
+    Route::get('/employees/import', [EmployeeImportController::class, 'index'])->can('viewMaster', Employee::class)->name('employees.import.index');
+    Route::post('/employees/import/preview', [EmployeeImportController::class, 'preview'])->can('create', Employee::class)->name('employees.import.preview');
+    Route::post('/employees/import/confirm', [EmployeeImportController::class, 'confirm'])->can('create', Employee::class)->name('employees.import.confirm');
     Route::patch('/employees/{employee}', [EmployeeController::class, 'update'])->can('update', 'employee')->name('employees.update');
     Route::patch('/employees/{employee}/status', [EmployeeController::class, 'status'])->can('update', 'employee')->name('employees.status');
 });
