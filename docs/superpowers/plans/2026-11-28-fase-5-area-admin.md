@@ -52,11 +52,15 @@ Mutasi status mengunci baris departemen sebelum memeriksa tanggungan aktif. Task
 
 ### Task 2 — Master karyawan
 
-**File.** `tests/Feature/Panel/Admin/EmployeeTest.php`, `app/Http/Controllers/Panel/Admin/EmployeeController.php`, `app/Http/Requests/Panel/Admin/SaveEmployeeRequest.php`, `app/Policies/EmployeePolicy.php`, `resources/js/pages/panel/admin/employees.tsx`, rute dan sidebar.
+**File.** `tests/Feature/Panel/Admin/EmployeeTest.php`, `app/Http/Controllers/Panel/Admin/EmployeeController.php`, `app/Http/Requests/Panel/Admin/SaveEmployeeRequest.php`, `app/Policies/EmployeePolicy.php`, `app/Services/Admin/EmployeeManagement.php`, `resources/js/pages/panel/admin/employees.tsx`, rute dan sidebar.
 
-- [ ] Tambahkan tes NIK unik, departemen aktif, pindah, nonaktif, aktivasi ulang, audit, 403, dan bukti bahwa perpindahan mengubah lookup publik tanpa mengubah departemen lama pada riwayat. Jalankan tes target sampai gagal.
-- [ ] Tambahkan rute `/panel/admin/employees`. Gunakan `EmployeePolicy` pada mutasi dan akses daftar master khusus Admin. Validasi relasi aktif ketika menambah, memindah, atau mengaktifkan karyawan. Pertahankan operasi lookup yang dipakai form Supervisor.
-- [ ] Tampilkan kartu/tabel dan filter karyawan yang relevan. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage employees`.
+- [x] Tambahkan tes NIK unik, departemen aktif, pindah, nonaktif, aktivasi ulang, audit, 403, dan bukti bahwa perpindahan mengubah lookup publik tanpa mengubah departemen lama pada riwayat. Jalankan tes target sampai gagal.
+- [x] Tambahkan rute `/panel/admin/employees`. Gunakan `EmployeePolicy` pada mutasi dan akses daftar master khusus Admin. Validasi relasi aktif ketika menambah, memindah, atau mengaktifkan karyawan. Pertahankan operasi lookup yang dipakai form Supervisor.
+- [x] Tampilkan kartu/tabel dan filter karyawan yang relevan. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage employees`.
+
+Commit `b6b9750`. Build dan `composer ci:check` lulus. Pest SQLite 250 lulus dan dua tes khusus MySQL dilewati. Vitest 78 lulus. MySQL 8 lulus 12 tes Karyawan dan Departemen. Browser 360, 412, dan 1280 px mengonfirmasi NIK bernol awal, filter gabungan, pemindahan dan lookup publik, departemen riwayat tetap terbaca, penonaktifan, aktivasi ulang, dan 403 Supervisor. Audit axe lulus pada dialog tambah dan tabel.
+
+`EmployeeManagement::save()` memakai baris departemen tujuan yang dikunci sebelum menambah atau memindahkan karyawan. Aktivasi ulang memakai penguncian yang sama. NIK disimpan sebagai teks dengan keunikan yang mengabaikan kapitalisasi. Untuk impor, pertahankan aturan ini, status aktif rekaman yang sudah ada, dan snapshot departemen riwayat.
 
 ### Task 3 — Impor karyawan
 
