@@ -78,9 +78,13 @@ Impor menerima lembar pertama .xlsx dengan kolom NIK, Nama, Departemen. Batas un
 
 **File.** `tests/Feature/Panel/Admin/UserTest.php`, `app/Http/Controllers/Panel/Admin/UserController.php`, `app/Http/Requests/Panel/Admin/SaveUserRequest.php`, `app/Http/Requests/Panel/Admin/ResetUserPasswordRequest.php`, `app/Policies/UserPolicy.php`, `app/Services/Admin/UserManagement.php`, `resources/js/pages/panel/admin/users.tsx`, rute dan sidebar.
 
-- [ ] Uji tambah/edit kedua role, transisi dan aktivasi ulang, username sesuai kanonisasi login, maksimum satu Supervisor aktif per departemen, Admin aktif terakhir, pengakhiran sesi saat reset, audit tanpa kredensial, serta 403 di setiap rute. Jalankan tes target sampai gagal.
-- [ ] Tambahkan rute `/panel/admin/users`, termasuk reset password dan status aktif. Validasi role dan relasi, gunakan penguncian transaksi dan constraint generated column yang ada untuk satu Supervisor aktif. Simpan password lewat cast `hashed`. Reset password merotasi token Ingat saya dan mencabut sesi database akun terkait. Batasi payload audit ke field administratif.
-- [ ] Tampilkan kartu/tabel dan aksi konfirmasi untuk perubahan akun. Jalankan build, tes target di SQLite dan MySQL, dan `composer ci:check`. Commit `feat(admin): manage panel accounts`.
+- [x] Uji tambah/edit kedua role, transisi dan aktivasi ulang, username sesuai kanonisasi login, maksimum satu Supervisor aktif per departemen, Admin aktif terakhir, pengakhiran sesi saat reset, audit tanpa kredensial, serta 403 di setiap rute. Jalankan tes target sampai gagal.
+- [x] Tambahkan rute `/panel/admin/users`, termasuk reset password dan status aktif. Validasi role dan relasi, gunakan penguncian transaksi dan constraint generated column yang ada untuk satu Supervisor aktif. Simpan password lewat cast `hashed`. Reset password merotasi token Ingat saya dan mencabut sesi database akun terkait. Batasi payload audit ke field administratif.
+- [x] Tampilkan kartu/tabel dan aksi konfirmasi untuk perubahan akun. Jalankan build, tes target di SQLite dan MySQL, dan `composer ci:check`. Commit `feat(admin): manage panel accounts`.
+
+Commit `845fec4`. Build dan `composer ci:check` lulus. Pest SQLite 267 lulus dengan tiga tes khusus MySQL dilewati, MySQL 8 lulus 270 tes, dan Vitest lulus 80 tes. Tes konkurensi mengonfirmasi dua Admin yang mencoba mengaktifkan Supervisor untuk departemen yang sama hanya menghasilkan satu aktivasi dan satu audit.
+
+Chromium 360, 412, dan 1280 px mengonfirmasi tambah, edit, reset kata sandi, nonaktifkan, aktifkan kembali, 403 Supervisor, dan pencabutan sesi serta cookie Ingat saya lama. Uji keyboard mengonfirmasi fokus setelah dialog ditutup dan setelah validasi gagal. Axe lulus pada daftar mobile dan desktop serta dialog tambah. Toast panel sekarang memakai token warna dari sistem desain.
 
 ### Task 5 — Kalender libur
 
