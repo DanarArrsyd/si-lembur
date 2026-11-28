@@ -1,6 +1,6 @@
 # Handoff — SI-LEMBUR
 
-Updated: 2026-11-28 23:43 WIB by Codex
+Updated: 2026-11-28 23:55 WIB by Codex
 
 ## Goal
 
@@ -19,15 +19,18 @@ Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-
 - Task 5: Kalender Libur (`f1b6a35`). Admin mengelola tanggal libur dan hari istirahat mingguan serta mengimpor .xlsx dengan pratinjau. Perubahan jadwal menghitung ulang jenis hari dan peringatan pengajuan Menunggu. Snapshot Disetujui tetap tersimpan.
 - Verifikasi Task 5: build dan `composer ci:check` lulus. Pest SQLite 279 lulus, 3 tes khusus MySQL dilewati. MySQL 8 lulus 282 tes, termasuk tiga tes konkurensi. Vitest lulus 82 tes. Chromium 360/412/1280 px memverifikasi kalender, impor, 403 Supervisor, navigasi keyboard, serta axe pada layar yang diuji.
 
+- Task 6: Pengaturan Lembur (`156a43e`). Admin dapat mengubah cutoff Kemarin, batas harian/mingguan, dan durasi maksimal. Perubahan batas menghitung ulang peringatan Menunggu per karyawan dan minggu. Snapshot Disetujui ikut dihitung sebagai akumulasi.
+- Verifikasi Task 6: build dan `composer ci:check` lulus. Pest SQLite 294 lulus, 3 tes khusus MySQL dilewati. MySQL 8 lulus 297 tes. Vitest lulus 83 tes. Chromium 360/412/1280 px memverifikasi validasi, fokus, penyimpanan, penerapan pada form publik, 403 Supervisor, dan axe.
+
 ## In progress
 
-- Fase 5 Task 6–8 serta Fase 6–7 masih terbuka. Fase 5 masih lokal dan CI GitHub terakhir mencakup Fase 4.
+- Fase 5 Task 7–8 serta Fase 6–7 masih terbuka. Fase 5 masih lokal dan CI GitHub terakhir mencakup Fase 4.
 
 ## Next step
 
-1. Kerjakan Task 6 Pengaturan lembur. Mulai dengan tes cutoff, batas durasi, batas harian/mingguan, audit, dan 403 Supervisor.
-2. Gunakan `Settings::lockOvertimeRules(exclusive: true)` di awal transaksi perubahan pengaturan. Untuk perubahan batas harian/mingguan, hitung ulang setiap pasangan karyawan dan minggu yang memiliki pengajuan Menunggu melalui `OvertimeLimitChecker` dengan `pendingOnly: true`.
-3. Gunakan kontrak cache Task 5. Pengaturan dibaca langsung dari DB di dalam transaksi. Cache bersama dihapus setelah commit dan tetap utuh setelah rollback.
+1. Kerjakan Task 7 Audit log. Mulai dengan tes akses Admin, filter aksi/pelaku/tanggal WIB, urutan dengan ID sebagai pemecah seri, serta detail aksi publik.
+2. Audit bentuk payload dan data sensitif pada log historis sebelum menampilkan detail sebelum/sesudah. Pertahankan filter saat pindah halaman.
+3. Lanjut Task 8 untuk verifikasi penuh dan penutupan Fase 5.
 
 ## Decisions
 
@@ -36,6 +39,7 @@ Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-
 - Form publik dan panel memakai layout yang dinyatakan per halaman. Komponen publik memakai `clsx` agar `tailwind-merge` tetap di bundle panel.
 - Status publik di `main` mengikuti keputusan tertulis di rencana Fase 3. Halaman sukses memakai tautan bertanda tangan 24 jam.
 - Perubahan kalender memakai lock eksklusif dan mutasi lembur memakai lock bersama. Data kalender, rekalkulasi, dan audit disimpan atomik. Impor memakai pratinjau per Admin dengan masa berlaku 30 menit.
+- Perubahan pengaturan memakai lock eksklusif yang sama dengan kalender. Pengaturan dibaca langsung dari DB di dalam transaksi, cache bersama dihapus setelah commit, dan audit mencatat nilai yang berubah.
 - Cek Roadmap Fase 5 pada penutupan Task 8 sesuai rencana. Status per task tercatat di rencana Fase 5 dan Git.
 
 ## Open issues / risks

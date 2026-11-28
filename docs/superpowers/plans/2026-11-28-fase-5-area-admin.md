@@ -102,9 +102,13 @@ Impor menerima tanggal ISO dan tanggal berformat Excel, termasuk workbook kalend
 
 **File.** `tests/Feature/Panel/Admin/OvertimeSettingsTest.php`, `app/Http/Controllers/Panel/Admin/OvertimeSettingsController.php`, `app/Http/Requests/Panel/Admin/SaveOvertimeSettingsRequest.php`, `app/Policies/SettingPolicy.php`, `app/Services/Settings.php`, `app/Services/OvertimeLimitChecker.php`, `resources/js/pages/panel/admin/settings.tsx`, rute dan sidebar.
 
-- [ ] Uji cutoff `HH:mm` dengan `12:00`, `24:00`, dan `12:60`, nilai jam nonpositif, durasi maksimum di bawah 24 jam, peringatan Menunggu pada batas yang berubah, audit sebelum/sesudah, dan 403. Jalankan tes sampai gagal.
-- [ ] Tambahkan `/panel/admin/settings`. Izinkan hanya `yesterday_cutoff_time`, `daily_limit_hours`, `weekly_limit_hours`, dan `max_gross_hours`. Untuk perubahan batas harian/mingguan, hitung ulang per karyawan/minggu yang memiliki pengajuan Menunggu. Pakai kontrak cache, transaksi dan rekalkulasi Task 5.
-- [ ] Tampilkan nilai pengaturan, satuan, dan error per field. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage overtime settings`.
+- [x] Uji cutoff `HH:mm` dengan `12:00`, `24:00`, dan `12:60`, nilai jam nonpositif, durasi maksimum di bawah 24 jam, peringatan Menunggu pada batas yang berubah, audit sebelum/sesudah, dan 403. Jalankan tes sampai gagal.
+- [x] Tambahkan `/panel/admin/settings`. Izinkan hanya `yesterday_cutoff_time`, `daily_limit_hours`, `weekly_limit_hours`, dan `max_gross_hours`. Untuk perubahan batas harian/mingguan, hitung ulang per karyawan/minggu yang memiliki pengajuan Menunggu. Pakai kontrak cache, transaksi dan rekalkulasi Task 5.
+- [x] Tampilkan nilai pengaturan, satuan, dan error per field. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage overtime settings`.
+
+Commit `156a43e`. Build dan `composer ci:check` lulus. Pest SQLite 294 lulus dengan tiga tes khusus MySQL dilewati. MySQL 8 lulus 297 tes dan Vitest lulus 83 tes. Chromium 360, 412, dan 1280 px memverifikasi fokus saat validasi, nilai desimal, penyimpanan setelah reload, penerapan durasi ke form publik, serta 403 Supervisor. Axe lulus pada halaman pengaturan yang diuji.
+
+Durasi menerima pecahan jam dengan koma atau titik dan dibulatkan ke menit. Durasi maksimal tetap di bawah 24 jam setelah pembulatan. Perubahan batas harian/mingguan menghitung ulang peringatan Menunggu per karyawan dan minggu dalam transaksi yang sama dengan nilai pengaturan dan audit. Cutoff dan durasi maksimal berlaku untuk validasi berikutnya.
 
 ### Task 7 — Audit log
 
