@@ -65,7 +65,12 @@ export const navItems: NavItem[] = [
         roles: admin,
         href: '/panel/admin/users',
     },
-    { label: 'Kalender libur', icon: CalendarDays, roles: admin },
+    {
+        label: 'Kalender libur',
+        icon: CalendarDays,
+        roles: admin,
+        href: '/panel/admin/holidays',
+    },
     { label: 'Pengaturan', icon: Settings, roles: admin },
     { label: 'Audit log', icon: ScrollText, roles: admin },
 ];

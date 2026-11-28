@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Akses bertipe ke tabel settings. Semua baris di-cache sebagai satu entri;
@@ -63,11 +64,32 @@ class Settings
     public function set(string $key, mixed $value): void
     {
         Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
-        Cache::forget(self::CACHE_KEY);
+        DB::afterCommit(fn () => Cache::forget(self::CACHE_KEY));
+    }
+
+    public function lockOvertimeRules(bool $exclusive = false): void
+    {
+        // Kalender mengambil lock eksklusif; transaksi lembur mengambil lock bersama.
+        // Instalasi yang belum di-seed tetap memakai nilai default ketika membuat baris ini.
+        $query = Setting::query()->whereKey('weekly_rest_days');
+        $locked = $exclusive ? $query->lockForUpdate() : $query->sharedLock();
+
+        if ($locked->first() === null) {
+            Setting::query()->insertOrIgnore([
+                'key' => 'weekly_rest_days',
+                'value' => json_encode(self::DEFAULTS['weekly_rest_days'], JSON_THROW_ON_ERROR),
+            ]);
+            $locked->firstOrFail();
+        }
     }
 
     private function get(string $key): mixed
     {
+        if (DB::transactionLevel() > 0) {
+            // Baca perubahan lokal untuk rekalkulasi tanpa memasukkannya ke cache bersama.
+            return Setting::query()->find($key)->value ?? self::DEFAULTS[$key] ?? null;
+        }
+
         /** @var array<string, mixed> $stored */
         $stored = Cache::rememberForever(
             self::CACHE_KEY,

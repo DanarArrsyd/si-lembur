@@ -23,7 +23,7 @@ class OvertimeLimitChecker
 {
     public function __construct(private readonly Settings $settings) {}
 
-    public function recalculateWeek(int $employeeId, CarbonImmutable $anyDateInWeek): void
+    public function recalculateWeek(int $employeeId, CarbonImmutable $anyDateInWeek, bool $pendingOnly = false): void
     {
         $overtimes = $this->week($employeeId, $anyDateInWeek)
             ->orderBy('start_at')
@@ -48,6 +48,10 @@ class OvertimeLimitChecker
                 $runningTotal += $overtime->total_minutes;
                 $exceedsDaily = $dailyTotals[$overtime->overtime_date->toDateString()] > $dailyLimit;
                 $exceedsWeekly = $runningTotal > $weeklyLimit;
+            }
+
+            if ($pendingOnly && $overtime->status !== OvertimeStatus::PENDING) {
+                continue;
             }
 
             $overtime->exceeds_daily_limit = $exceedsDaily;

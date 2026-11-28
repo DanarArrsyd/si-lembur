@@ -23,11 +23,11 @@ final class BoundedXlsxReader
     private const MAX_ARCHIVE_ENTRIES = 256;
 
     /** @param list<string> $columns */
-    public function firstSheet(string $path, array $columns): Spreadsheet
+    public function firstSheet(string $path, array $columns, bool $readFormats = false): Spreadsheet
     {
         $this->checkArchive($path);
 
-        $reader = (new Xlsx)->setReadDataOnly(true)->setReadEmptyCells(false);
+        $reader = (new Xlsx)->setReadDataOnly(! $readFormats)->setReadEmptyCells(false);
         $reader->setReadFilter(new class($columns) implements IReadFilter
         {
             /** @param list<string> $columns */

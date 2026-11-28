@@ -57,6 +57,7 @@ describe('PanelLayout', () => {
             'Karyawan',
             'Departemen',
             'Pengguna',
+            'Kalender libur',
         ]);
         expect(links[0]).toHaveAttribute('aria-current', 'page');
 

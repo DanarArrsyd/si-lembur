@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\Setting;
 use App\Services\Settings;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 it('falls back to defaults when no rows exist', function () {
     $settings = app(Settings::class);
@@ -33,4 +35,19 @@ it('sees a new value right after set', function () {
 
     expect(app(Settings::class)->yesterdayCutoff())->toBe('10:00')
         ->and(Setting::query()->find('yesterday_cutoff_time')->value)->toBe('10:00');
+});
+
+it('invalidates the settings cache after the transaction commits', function () {
+    $settings = app(Settings::class);
+    Cache::forever('settings.all', ['weekly_rest_days' => [7]]);
+
+    DB::transaction(function () use ($settings) {
+        $settings->set('weekly_rest_days', [6, 7]);
+
+        expect($settings->weeklyRestDays())->toBe([6, 7])
+            ->and(Cache::get('settings.all'))->toBe(['weekly_rest_days' => [7]]);
+    });
+
+    expect(Cache::has('settings.all'))->toBeFalse()
+        ->and($settings->weeklyRestDays())->toBe([6, 7]);
 });

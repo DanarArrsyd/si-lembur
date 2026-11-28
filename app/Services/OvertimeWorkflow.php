@@ -11,6 +11,7 @@ use App\Models\Employee;
 use App\Models\Overtime;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -43,6 +44,7 @@ class OvertimeWorkflow
         private readonly OverlapChecker $overlaps,
         private readonly OvertimeNumberGenerator $numbers,
         private readonly AuditLogger $audit,
+        private readonly Settings $settings,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ class OvertimeWorkflow
      */
     public function submitPublic(OvertimeInput $input, CarbonImmutable $now): Overtime
     {
-        return DB::transaction(function () use ($input, $now) {
+        return $this->transaction(function () use ($input, $now) {
             $employee = $this->eligibleEmployee($input, lock: true);
             $description = $this->validDescription($input);
 
@@ -70,7 +72,7 @@ class OvertimeWorkflow
             $this->audit->log('overtime.submitted', $overtime, after: $this->snapshot($overtime));
 
             return $overtime;
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -112,7 +114,7 @@ class OvertimeWorkflow
             throw new AuthorizationException;
         }
 
-        return DB::transaction(function () use ($actor, $input, $now) {
+        return $this->transaction(function () use ($actor, $input, $now) {
             $employee = $this->eligibleEmployee($input, lock: true);
             $description = $this->validDescription($input);
             $date = $this->panelDate($input, $now);
@@ -129,7 +131,7 @@ class OvertimeWorkflow
             $this->audit->log('overtime.created_by_supervisor', $overtime, after: $this->snapshot($overtime), user: $actor);
 
             return $overtime;
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -142,7 +144,7 @@ class OvertimeWorkflow
     {
         Gate::forUser($actor)->authorize('update', $overtime);
 
-        return DB::transaction(function () use ($actor, $overtime, $input, $now) {
+        return $this->transaction(function () use ($actor, $overtime, $input, $now) {
             $overtime = $this->lockOvertime($overtime, OvertimeStatus::PENDING);
 
             if ($input->employeeId !== $overtime->employee_id) {
@@ -177,7 +179,7 @@ class OvertimeWorkflow
             $this->audit->log('overtime.updated', $overtime, $before, $this->snapshot($overtime), user: $actor);
 
             return $overtime;
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -189,9 +191,8 @@ class OvertimeWorkflow
 
         $now ??= CarbonImmutable::now();
 
-        return DB::transaction(
+        return $this->transaction(
             fn () => $this->doApprove($actor, $this->lockOvertime($overtime, OvertimeStatus::PENDING), $now),
-            self::ATTEMPTS,
         );
     }
 
@@ -207,7 +208,7 @@ class OvertimeWorkflow
     {
         $now ??= CarbonImmutable::now();
 
-        return DB::transaction(function () use ($actor, $ids, $now) {
+        return $this->transaction(function () use ($actor, $ids, $now) {
             $ids = array_values(array_unique($ids));
             $overtimes = Overtime::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
 
@@ -226,7 +227,7 @@ class OvertimeWorkflow
             }
 
             return $overtimes->map(fn (Overtime $overtime) => $this->doApprove($actor, $overtime, $now));
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -239,7 +240,7 @@ class OvertimeWorkflow
         $reason = $this->validReason($reason);
         $now ??= CarbonImmutable::now();
 
-        return DB::transaction(function () use ($actor, $overtime, $reason, $now) {
+        return $this->transaction(function () use ($actor, $overtime, $reason, $now) {
             $overtime = $this->lockOvertime($overtime, OvertimeStatus::PENDING);
             $before = $this->snapshot($overtime);
 
@@ -256,7 +257,7 @@ class OvertimeWorkflow
             $this->audit->log('overtime.rejected', $overtime, $before, $this->snapshot($overtime), $reason, $actor, $now);
 
             return $overtime;
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -271,13 +272,14 @@ class OvertimeWorkflow
         $reason = $this->validReason($reason);
         $now ??= CarbonImmutable::now();
 
-        return DB::transaction(function () use ($actor, $overtime, $reason, $now) {
+        return $this->transaction(function () use ($actor, $overtime, $reason, $now) {
             $overtime = $this->lockOvertime($overtime, OvertimeStatus::APPROVED);
             $this->dateRule->assertPanelDate($overtime->overtime_date->toImmutable(), $now);
             $before = $this->snapshot($overtime);
 
             $overtime->fill([
                 'status' => OvertimeStatus::PENDING,
+                'day_type' => $this->dayTypes->resolve($overtime->overtime_date->toImmutable()),
                 'approved_by' => null,
                 'approved_at' => null,
             ])->save();
@@ -287,7 +289,7 @@ class OvertimeWorkflow
             $this->audit->log('overtime.approval_cancelled', $overtime, $before, $this->snapshot($overtime), $reason, $actor, $now);
 
             return $overtime;
-        }, self::ATTEMPTS);
+        });
     }
 
     /**
@@ -299,7 +301,7 @@ class OvertimeWorkflow
      */
     public function recalculateDayTypes(array $dates): int
     {
-        return DB::transaction(function () use ($dates) {
+        return $this->transaction(function () use ($dates) {
             $changed = 0;
             $weeks = [];
 
@@ -321,10 +323,25 @@ class OvertimeWorkflow
             }
 
             foreach ($weeks as [$employeeId, $date]) {
-                $this->limits->recalculateWeek($employeeId, $date);
+                $this->limits->recalculateWeek($employeeId, $date, pendingOnly: true);
             }
 
             return $changed;
+        });
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $callback
+     * @return TResult
+     */
+    private function transaction(Closure $callback): mixed
+    {
+        return DB::transaction(function () use ($callback) {
+            $this->settings->lockOvertimeRules();
+
+            return $callback();
         }, self::ATTEMPTS);
     }
 

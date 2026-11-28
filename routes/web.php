@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\Panel\Admin\DepartmentController;
 use App\Http\Controllers\Panel\Admin\EmployeeController;
 use App\Http\Controllers\Panel\Admin\EmployeeImportController;
+use App\Http\Controllers\Panel\Admin\HolidayController;
+use App\Http\Controllers\Panel\Admin\HolidayImportController;
 use App\Http\Controllers\Panel\Admin\UserController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Public\OvertimeFormController;
 use App\Http\Controllers\Public\StatusCheckController;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,18 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
     Route::patch('/users/{account}', [UserController::class, 'update'])->can('update', 'account')->name('users.update');
     Route::patch('/users/{account}/status', [UserController::class, 'status'])->can('update', 'account')->name('users.status');
     Route::patch('/users/{account}/password', [UserController::class, 'password'])->can('update', 'account')->name('users.password');
+
+    Route::get('/holidays', [HolidayController::class, 'index'])->can('viewAny', Holiday::class)->name('holidays.index');
+    Route::post('/holidays', [HolidayController::class, 'store'])->can('create', Holiday::class)->name('holidays.store');
+    Route::patch('/holidays/weekly-rest', [HolidayController::class, 'weeklyRest'])
+        ->can('manageWeeklyRest', Holiday::class)->name('holidays.weekly-rest');
+    Route::get('/holidays/import', [HolidayImportController::class, 'index'])->can('viewAny', Holiday::class)->name('holidays.import.index');
+    Route::post('/holidays/import/preview', [HolidayImportController::class, 'preview'])
+        ->can('create', Holiday::class)->middleware('throttle:12,1,holiday-import')->name('holidays.import.preview');
+    Route::post('/holidays/import/confirm', [HolidayImportController::class, 'confirm'])
+        ->can('create', Holiday::class)->middleware('throttle:12,1,holiday-import')->name('holidays.import.confirm');
+    Route::patch('/holidays/{holiday}', [HolidayController::class, 'update'])->can('update', 'holiday')->name('holidays.update');
+    Route::delete('/holidays/{holiday}', [HolidayController::class, 'delete'])->can('delete', 'holiday')->name('holidays.delete');
 });
 
 require __DIR__.'/auth.php';
