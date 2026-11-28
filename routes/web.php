@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Panel\Admin\DepartmentController;
 use App\Http\Controllers\Panel\Admin\EmployeeController;
 use App\Http\Controllers\Panel\Admin\EmployeeImportController;
+use App\Http\Controllers\Panel\Admin\UserController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\OvertimeFormController as PanelOvertimeFormController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Public\OvertimeFormController;
 use App\Http\Controllers\Public\StatusCheckController;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [OvertimeFormController::class, 'show'])->name('home');
@@ -68,6 +70,12 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
     Route::post('/employees/import/confirm', [EmployeeImportController::class, 'confirm'])->can('create', Employee::class)->name('employees.import.confirm');
     Route::patch('/employees/{employee}', [EmployeeController::class, 'update'])->can('update', 'employee')->name('employees.update');
     Route::patch('/employees/{employee}/status', [EmployeeController::class, 'status'])->can('update', 'employee')->name('employees.status');
+
+    Route::get('/users', [UserController::class, 'index'])->can('viewAny', User::class)->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->can('create', User::class)->name('users.store');
+    Route::patch('/users/{account}', [UserController::class, 'update'])->can('update', 'account')->name('users.update');
+    Route::patch('/users/{account}/status', [UserController::class, 'status'])->can('update', 'account')->name('users.status');
+    Route::patch('/users/{account}/password', [UserController::class, 'password'])->can('update', 'account')->name('users.password');
 });
 
 require __DIR__.'/auth.php';
