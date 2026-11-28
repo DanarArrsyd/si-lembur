@@ -48,7 +48,12 @@ export const navItems: NavItem[] = [
     },
     { label: 'Export Excel', icon: FileSpreadsheet, roles: both },
     { label: 'Karyawan', icon: Users, roles: admin },
-    { label: 'Departemen', icon: Warehouse, roles: admin },
+    {
+        label: 'Departemen',
+        icon: Warehouse,
+        roles: admin,
+        href: '/panel/admin/departments',
+    },
     { label: 'Pengguna', icon: UserRoundCog, roles: admin },
     { label: 'Kalender libur', icon: CalendarDays, roles: admin },
     { label: 'Pengaturan', icon: Settings, roles: admin },

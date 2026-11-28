@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\DepartmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,6 +50,18 @@ class Department extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /** @return HasMany<Employee, $this> */
+    public function activeEmployees(): HasMany
+    {
+        return $this->employees()->where('is_active', true);
+    }
+
+    /** @return HasMany<User, $this> */
+    public function activeSupervisors(): HasMany
+    {
+        return $this->users()->where('is_active', true)->where('role', UserRole::SUPERVISOR);
     }
 
     /**

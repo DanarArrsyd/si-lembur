@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Panel\Admin\DepartmentController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\OvertimeFormController as PanelOvertimeFormController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Panel\OvertimeHistoryController;
 use App\Http\Controllers\Public\EmployeeLookupController;
 use App\Http\Controllers\Public\OvertimeFormController;
 use App\Http\Controllers\Public\StatusCheckController;
+use App\Models\Department;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [OvertimeFormController::class, 'show'])->name('home');
@@ -48,6 +50,13 @@ Route::middleware(['auth', 'role:ADMIN,SUPERVISOR'])->prefix('panel')->name('pan
     Route::post('/overtimes/{overtime}/cancel-approval', [OvertimeHistoryController::class, 'cancelApproval'])
         ->can('cancelApproval', 'overtime')
         ->name('overtimes.cancel-approval');
+});
+
+Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.admin.')->group(function () {
+    Route::get('/departments', [DepartmentController::class, 'index'])->can('viewAny', Department::class)->name('departments.index');
+    Route::post('/departments', [DepartmentController::class, 'store'])->can('create', Department::class)->name('departments.store');
+    Route::patch('/departments/{department}', [DepartmentController::class, 'update'])->can('update', 'department')->name('departments.update');
+    Route::patch('/departments/{department}/status', [DepartmentController::class, 'status'])->can('update', 'department')->name('departments.status');
 });
 
 require __DIR__.'/auth.php';
