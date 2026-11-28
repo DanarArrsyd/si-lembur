@@ -64,11 +64,15 @@ Commit `b6b9750`. Build dan `composer ci:check` lulus. Pest SQLite 250 lulus dan
 
 ### Task 3 — Impor karyawan
 
-**File.** `tests/Feature/Panel/Admin/EmployeeImportTest.php`, `app/Http/Controllers/Panel/Admin/EmployeeImportController.php`, `app/Services/Admin/EmployeeSpreadsheetImport.php`, `resources/js/pages/panel/admin/employee-import.tsx`, `composer.json`, `composer.lock`, rute dan tautan dari daftar karyawan.
+**File.** `tests/Feature/Panel/Admin/EmployeeImportTest.php`, `app/Http/Controllers/Panel/Admin/EmployeeImportController.php`, `app/Services/Admin/EmployeeSpreadsheetImport.php`, `app/Services/Admin/EmployeeImportWorkflow.php`, `app/Services/Admin/BoundedXlsxReader.php`, `app/Models/EmployeeImportPreview.php`, migrasi pratinjau, Form Request dan konfigurasi CI, `resources/js/pages/panel/admin/employee-import.tsx`, `composer.json`, `composer.lock`, rute dan tautan dari daftar karyawan.
 
-- [ ] Buat fixture sintetis untuk NIK teks bernol awal, file rusak, header salah, formula, baris duplikat, departemen ambigu atau nonaktif, perubahan setelah pratinjau, serta pengulangan konfirmasi. Tes pratinjau tanpa mutasi, upsert berdasarkan NIK dan audit hanya setelah commit berhasil. Jalankan tes sampai gagal.
-- [ ] Pasang PhpSpreadsheet sesuai PHP 8.3 dan ekstensi runtime lokal/CI. Tambah POST pratinjau dan konfirmasi di bawah `/panel/admin/employees/import`. Batasi ukuran file dan jumlah baris sebelum parsing penuh. Simpan pratinjau sementara di server dengan ikatan pengguna dan masa berlaku, validasi ulang saat konfirmasi, lalu tulis seluruh batch dan audit dalam satu transaksi. Kunci konfirmasi berdasarkan token agar permintaan ulang tidak menulis audit ganda.
-- [ ] Tampilkan jumlah tambah/ubah dan error dengan nomor baris. Nonaktifkan konfirmasi bila ada kesalahan. Jalankan build, tes target, dan `composer ci:check`. Commit `feat(admin): preview and import employees`.
+- [x] Buat fixture sintetis untuk NIK teks bernol awal, file rusak, header salah, formula, baris duplikat, departemen ambigu atau nonaktif, perubahan setelah pratinjau, serta pengulangan konfirmasi. Tes pratinjau tanpa mutasi, upsert berdasarkan NIK dan audit hanya setelah commit berhasil. Jalankan tes sampai gagal.
+- [x] Pasang PhpSpreadsheet sesuai PHP 8.3 dan ekstensi runtime lokal/CI. Tambah POST pratinjau dan konfirmasi di bawah `/panel/admin/employees/import`. Batasi ukuran file dan jumlah baris sebelum parsing penuh. Simpan pratinjau sementara di server dengan ikatan pengguna dan masa berlaku, validasi ulang saat konfirmasi, lalu tulis seluruh batch dan audit dalam satu transaksi. Kunci konfirmasi berdasarkan token agar permintaan ulang tidak menulis audit ganda.
+- [x] Tampilkan jumlah tambah/ubah dan error dengan nomor baris. Nonaktifkan konfirmasi bila ada kesalahan. Jalankan build, tes target, dan `composer ci:check`. Commit `feat(admin): preview and import employees`.
+
+Commit `6e45487`. Build dan `composer ci:check` lulus. Pest SQLite 258 lulus dan dua tes khusus MySQL dilewati. Vitest 79 lulus. MySQL 8 lulus 20 tes Admin, termasuk delapan tes impor. Browser 360, 412, dan 1280 px mengonfirmasi pratinjau invalid, konfirmasi, nol awal, perubahan lookup dan snapshot riwayat. Audit axe lulus pada pratinjau mobile dan desktop.
+
+Impor menerima lembar pertama .xlsx dengan kolom NIK, Nama, Departemen. Batas unggahan 2 MB dan 500 baris. Pratinjau terikat akun Admin selama 30 menit, data sementara dihapus setelah konfirmasi atau dibersihkan saat unggahan berikutnya setelah kedaluwarsa. Konfirmasi memakai penguncian token dan validasi ulang di dalam transaksi bersama audit. `BoundedXlsxReader` dapat dipakai ulang untuk kalender pada Task 5. Validasi format memakai data sintetis sampai file HRD tersedia.
 
 ### Task 4 — Akun pengguna
 

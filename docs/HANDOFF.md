@@ -4,7 +4,7 @@ Untuk agent AI mana pun (Claude Code, Codex, Cursor, dll.) yang melanjutkan peke
 
 **Perbarui file ini di akhir setiap task** (status, commit, langkah berikutnya). Bila isi file ini berbeda dengan checkbox di rencana fase atau `docs/ROADMAP.md`, yang benar adalah checkbox + `git log`.
 
-Terakhir diperbarui: 2026-11-28, setelah Fase 5 Task 2.
+Terakhir diperbarui: 2026-11-28, setelah Fase 5 Task 3.
 
 ## Posisi sekarang
 
@@ -14,7 +14,7 @@ Terakhir diperbarui: 2026-11-28, setelah Fase 5 Task 2.
 | 2 Logika inti | Selesai |
 | 3 Form publik + cek status | Selesai |
 | 4 Area supervisor | Selesai. Task 1–6 lulus, sudah di-push ke `main`. |
-| 5 Area admin | Berjalan. Task 1–2 selesai, berikutnya Task 3. |
+| 5 Area admin | Berjalan. Task 1–3 selesai, berikutnya Task 4. |
 | 6–7 | Belum mulai |
 
 Rencana Fase 3: `docs/superpowers/plans/2026-11-27-fase-3-form-publik.md`. Disetujui pemilik proyek pada 2026-11-27, termasuk delapan keputusan di bagian "Keputusan". Rencana Fase 4 disetujui pada 2026-11-27 dan tersedia di `docs/superpowers/plans/2026-11-27-fase-4-area-supervisor.md`.
@@ -60,9 +60,12 @@ Verifikasi Task 6: build produksi dan `composer ci:check` lulus. Pest lulus 240 
 
 Review akhir menambahkan tautan Edit dari dialog penolakan dan memperbaiki kontras tampilan total menit. Setelah pengajuan baru dicatat atau pengajuan Menunggu diedit, panel menampilkan hasil pada riwayat bulan dan status terkait.
 
-## Hal yang perlu diketahui sebelum Fase 5 Task 3
+## Hal yang perlu diketahui sebelum Fase 5 Task 4
 
-[Rencana Fase 5](superpowers/plans/2026-11-28-fase-5-area-admin.md) disetujui pada 2026-11-28. Task 1 selesai pada commit `3da0855` dan Task 2 pada `b6b9750`. Task 3 berikutnya mencakup impor Excel karyawan.
+[Rencana Fase 5](superpowers/plans/2026-11-28-fase-5-area-admin.md) disetujui pada 2026-11-28. Task 1 selesai pada `3da0855`, Task 2 pada `b6b9750`, dan Task 3 pada `6e45487`. Task berikutnya mengelola akun Admin dan Supervisor.
+
+- **Impor Excel Karyawan** aktif di `/panel/admin/employees/import`. PhpSpreadsheet membaca lembar pertama .xlsx sampai 2 MB dan 500 baris. `EmployeeImportWorkflow` mengunci token per Admin, memvalidasi ulang sebelum upsert, dan menyimpan audit bersama batch. NIK lama, status aktif yang sudah tersimpan, dan riwayat departemen dipertahankan. `BoundedXlsxReader` disiapkan untuk dipakai ulang oleh impor kalender.
+- **Verifikasi Task 3.** Build dan `composer ci:check` lulus (258 Pest SQLite, 79 Vitest, dua tes khusus MySQL dilewati di SQLite). Dua puluh tes Admin lulus di MySQL 8. Browser lulus di 360, 412, dan 1280 px dengan data sintetis. File HRD untuk validasi impor data asli masih ditunggu.
 
 - **Master Karyawan** aktif di `/panel/admin/employees`. Admin bisa mencari nama atau NIK, memfilter departemen dan status, menambah, mengedit, memindah, menonaktifkan, serta mengaktifkan kembali. `EmployeeManagement` menjaga NIK teks, mengunci departemen tujuan saat diperlukan, dan mencatat perubahan. Riwayat lembur tetap mengikuti departemen yang tersimpan pada pengajuan.
 - **Verifikasi Task 2.** Build dan `composer ci:check` lulus (250 Pest SQLite, 78 Vitest, dua tes khusus MySQL dilewati di SQLite). Dua belas tes Karyawan dan Departemen lulus di MySQL 8. Browser lulus di 360, 412, dan 1280 px.
