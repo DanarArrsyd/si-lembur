@@ -90,9 +90,13 @@ Chromium 360, 412, dan 1280 px mengonfirmasi tambah, edit, reset kata sandi, non
 
 **File.** `tests/Feature/Panel/Admin/HolidayTest.php`, `tests/Feature/Panel/Admin/HolidayImportTest.php`, `app/Http/Controllers/Panel/Admin/HolidayController.php`, `app/Http/Controllers/Panel/Admin/HolidayImportController.php`, Form Request kalender, `app/Policies/HolidayPolicy.php`, `app/Services/Admin/HolidaySpreadsheetImport.php`, `app/Services/Admin/OvertimeCalendar.php`, `app/Services/OvertimeWorkflow.php`, `app/Services/OvertimeLimitChecker.php`, `app/Services/Settings.php`, halaman kalender dan impor di `resources/js/pages/panel/admin/`, rute dan sidebar.
 
-- [ ] Uji tanggal libur tambah/edit/hapus, perpindahan tanggal memproses tanggal lama dan baru, impor duplikat dan rollback, serta pemilihan hari istirahat yang menghitung ulang semua tanggal Menunggu yang terdampak. Uji jenis hari dan penanda Disetujui tetap tersimpan, serta 403 untuk Supervisor. Jalankan tes target sampai gagal.
-- [ ] Tambahkan `/panel/admin/holidays` beserta impor/pratinjau dan pengaturan hari istirahat. Gunakan `OvertimeWorkflow::recalculateDayTypes(array $dates): int`. Rekalkulasi hanya menulis pada Menunggu. Sertakan Disetujui sesuai aturan akumulasi. Periksa agar cache pengaturan tidak membaca atau memublikasikan nilai dari transaksi gagal. Satukan data kalender, rekalkulasi, dan audit dalam transaksi.
-- [ ] Tampilkan daftar libur, pilihan hari istirahat dan pratinjau impor. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage the overtime calendar`.
+- [x] Uji tanggal libur tambah/edit/hapus, perpindahan tanggal memproses tanggal lama dan baru, impor duplikat dan rollback, serta pemilihan hari istirahat yang menghitung ulang semua tanggal Menunggu yang terdampak. Uji jenis hari dan penanda Disetujui tetap tersimpan, serta 403 untuk Supervisor. Jalankan tes target sampai gagal.
+- [x] Tambahkan `/panel/admin/holidays` beserta impor/pratinjau dan pengaturan hari istirahat. Gunakan `OvertimeWorkflow::recalculateDayTypes(array $dates): int`. Rekalkulasi hanya menulis pada Menunggu. Sertakan Disetujui sesuai aturan akumulasi. Periksa agar cache pengaturan tidak membaca atau memublikasikan nilai dari transaksi gagal. Satukan data kalender, rekalkulasi, dan audit dalam transaksi.
+- [x] Tampilkan daftar libur, pilihan hari istirahat dan pratinjau impor. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): manage the overtime calendar`.
+
+Commit `f1b6a35`. Build dan `composer ci:check` lulus. Pest SQLite 279 lulus dan tiga tes khusus MySQL dilewati. MySQL 8 lulus 282 tes, termasuk tiga tes konkurensi. Vitest lulus 82 tes. Chromium 360, 412, dan 1280 px memverifikasi tambah, edit, hapus, hari istirahat, impor invalid dan valid, serta 403 Supervisor. Axe lulus pada daftar, dialog tambah, dan pratinjau impor yang diuji.
+
+Impor menerima tanggal ISO dan tanggal berformat Excel, termasuk workbook kalender 1904. Pratinjau terikat Admin selama 30 menit dan diperiksa ulang saat konfirmasi. Pergantian nama saja tidak memicu rekalkulasi. Perubahan kalender menyimpan kalender, pembaruan Menunggu, dan audit dalam satu transaksi. Cache hanya dihapus setelah commit.
 
 ### Task 6 — Pengaturan lembur
 
