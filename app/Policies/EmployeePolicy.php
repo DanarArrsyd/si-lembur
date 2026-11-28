@@ -17,6 +17,11 @@ class EmployeePolicy
         return $user->is_active;
     }
 
+    public function viewMaster(User $user): bool
+    {
+        return $user->is_active && $user->isAdmin();
+    }
+
     public function create(User $user): bool
     {
         return $user->is_active && $user->isAdmin();

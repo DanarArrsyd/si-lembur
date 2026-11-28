@@ -47,7 +47,12 @@ export const navItems: NavItem[] = [
         href: '/panel/overtimes/create',
     },
     { label: 'Export Excel', icon: FileSpreadsheet, roles: both },
-    { label: 'Karyawan', icon: Users, roles: admin },
+    {
+        label: 'Karyawan',
+        icon: Users,
+        roles: admin,
+        href: '/panel/admin/employees',
+    },
     {
         label: 'Departemen',
         icon: Warehouse,

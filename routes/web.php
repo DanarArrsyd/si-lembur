@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Panel\Admin\DepartmentController;
+use App\Http\Controllers\Panel\Admin\EmployeeController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\OvertimeFormController as PanelOvertimeFormController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Public\EmployeeLookupController;
 use App\Http\Controllers\Public\OvertimeFormController;
 use App\Http\Controllers\Public\StatusCheckController;
 use App\Models\Department;
+use App\Models\Employee;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [OvertimeFormController::class, 'show'])->name('home');
@@ -57,6 +59,11 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
     Route::post('/departments', [DepartmentController::class, 'store'])->can('create', Department::class)->name('departments.store');
     Route::patch('/departments/{department}', [DepartmentController::class, 'update'])->can('update', 'department')->name('departments.update');
     Route::patch('/departments/{department}/status', [DepartmentController::class, 'status'])->can('update', 'department')->name('departments.status');
+
+    Route::get('/employees', [EmployeeController::class, 'index'])->can('viewMaster', Employee::class)->name('employees.index');
+    Route::post('/employees', [EmployeeController::class, 'store'])->can('create', Employee::class)->name('employees.store');
+    Route::patch('/employees/{employee}', [EmployeeController::class, 'update'])->can('update', 'employee')->name('employees.update');
+    Route::patch('/employees/{employee}/status', [EmployeeController::class, 'status'])->can('update', 'employee')->name('employees.status');
 });
 
 require __DIR__.'/auth.php';

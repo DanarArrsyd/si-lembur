@@ -54,6 +54,7 @@ describe('PanelLayout', () => {
             'Persetujuan',
             'Riwayat lembur',
             'Input atas nama',
+            'Karyawan',
             'Departemen',
         ]);
         expect(links[0]).toHaveAttribute('aria-current', 'page');
