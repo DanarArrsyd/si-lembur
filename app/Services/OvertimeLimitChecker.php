@@ -63,6 +63,23 @@ class OvertimeLimitChecker
         }
     }
 
+    public function recalculatePendingWeeks(): void
+    {
+        $lastWeek = null;
+        $pendingDates = Overtime::query()->where('status', OvertimeStatus::PENDING)
+            ->select('employee_id', 'overtime_date')->distinct()
+            ->orderBy('employee_id')->orderBy('overtime_date')->lazy();
+
+        foreach ($pendingDates as $overtime) {
+            $monday = $overtime->overtime_date->toImmutable()->startOfWeek(CarbonImmutable::MONDAY);
+            $week = [$overtime->employee_id, $monday->toDateString()];
+            if ($week !== $lastWeek) {
+                $this->recalculateWeek($overtime->employee_id, $monday, pendingOnly: true);
+                $lastWeek = $week;
+            }
+        }
+    }
+
     /** @return array{daily: bool, weekly: bool} */
     public function preview(int $employeeId, CarbonImmutable $date, CarbonImmutable $startAt, int $minutes, DayType $dayType, ?int $ignoreId = null): array
     {

@@ -7,6 +7,7 @@ use App\Http\Controllers\Panel\Admin\EmployeeController;
 use App\Http\Controllers\Panel\Admin\EmployeeImportController;
 use App\Http\Controllers\Panel\Admin\HolidayController;
 use App\Http\Controllers\Panel\Admin\HolidayImportController;
+use App\Http\Controllers\Panel\Admin\OvertimeSettingsController;
 use App\Http\Controllers\Panel\Admin\UserController;
 use App\Http\Controllers\Panel\ApprovalController;
 use App\Http\Controllers\Panel\DashboardController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Public\StatusCheckController;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Holiday;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -91,6 +93,9 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
         ->can('create', Holiday::class)->middleware('throttle:12,1,holiday-import')->name('holidays.import.confirm');
     Route::patch('/holidays/{holiday}', [HolidayController::class, 'update'])->can('update', 'holiday')->name('holidays.update');
     Route::delete('/holidays/{holiday}', [HolidayController::class, 'delete'])->can('delete', 'holiday')->name('holidays.delete');
+
+    Route::get('/settings', [OvertimeSettingsController::class, 'index'])->can('viewAny', Setting::class)->name('settings.index');
+    Route::patch('/settings', [OvertimeSettingsController::class, 'update'])->can('update', Setting::class)->name('settings.update');
 });
 
 require __DIR__.'/auth.php';

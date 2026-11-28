@@ -61,6 +61,19 @@ class Settings
         return $this->hoursToMinutes('max_gross_hours');
     }
 
+    /** @return array{yesterday_cutoff_time: string, daily_limit_hours: float, weekly_limit_hours: float, max_gross_hours: float} */
+    public function overtimeRules(): array
+    {
+        $values = $this->storedValues();
+
+        return [
+            'yesterday_cutoff_time' => (string) ($values['yesterday_cutoff_time'] ?? self::DEFAULTS['yesterday_cutoff_time']),
+            'daily_limit_hours' => (float) ($values['daily_limit_hours'] ?? self::DEFAULTS['daily_limit_hours']),
+            'weekly_limit_hours' => (float) ($values['weekly_limit_hours'] ?? self::DEFAULTS['weekly_limit_hours']),
+            'max_gross_hours' => (float) ($values['max_gross_hours'] ?? self::DEFAULTS['max_gross_hours']),
+        ];
+    }
+
     public function set(string $key, mixed $value): void
     {
         Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
@@ -90,13 +103,20 @@ class Settings
             return Setting::query()->find($key)->value ?? self::DEFAULTS[$key] ?? null;
         }
 
-        /** @var array<string, mixed> $stored */
-        $stored = Cache::rememberForever(
+        return $this->storedValues()[$key] ?? self::DEFAULTS[$key] ?? null;
+    }
+
+    /** @return array<string, mixed> */
+    private function storedValues(): array
+    {
+        if (DB::transactionLevel() > 0) {
+            return Setting::query()->pluck('value', 'key')->all();
+        }
+
+        return Cache::rememberForever(
             self::CACHE_KEY,
             fn (): array => Setting::query()->pluck('value', 'key')->all(),
         );
-
-        return $stored[$key] ?? self::DEFAULTS[$key] ?? null;
     }
 
     private function hoursToMinutes(string $key): int
@@ -104,6 +124,11 @@ class Settings
         $hours = $this->get($key);
 
         // Jam bisa pecahan (mis. 3.5) dari pengaturan admin; dibulatkan ke menit.
-        return (int) round((is_numeric($hours) ? (float) $hours : 0.0) * 60);
+        return (int) self::roundedMinutes(is_numeric($hours) ? (float) $hours : 0.0);
+    }
+
+    public static function roundedMinutes(float $hours): float
+    {
+        return round($hours * 60);
     }
 }
