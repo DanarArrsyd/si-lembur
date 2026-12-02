@@ -1,6 +1,6 @@
 # Handoff — SI-LEMBUR
 
-Updated: 2026-11-28 23:55 WIB by Codex
+Updated: 2026-12-02 22:09 WIB by Codex
 
 ## Goal
 
@@ -15,22 +15,22 @@ Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-
 - Task 3: Impor Karyawan (`6e45487`). Pratinjau .xlsx 2 MB/500 baris, token per Admin, validasi ulang, upsert NIK, dan audit atomik. Format diuji dengan data sintetis.
 - Task 4: Akun Pengguna (`845fec4`). Admin dapat membuat, mengedit, menonaktifkan, mengaktifkan ulang, dan mereset kata sandi. Akun Admin aktif terakhir terlindungi. Reset kata sandi dan penonaktifan mencabut sesi database serta token Ingat saya.
 - Verifikasi Task 4: build dan `composer ci:check` lulus. Pest SQLite 267 lulus, 3 tes khusus MySQL dilewati. MySQL 8 lulus 270 tes, termasuk tiga tes konkurensi. Vitest lulus 80 tes. Chromium 360/412/1280 px memverifikasi alur akun, 403 Supervisor, sesi dan cookie lama, fokus keyboard, serta axe pada daftar dan dialog yang diuji.
-
 - Task 5: Kalender Libur (`f1b6a35`). Admin mengelola tanggal libur dan hari istirahat mingguan serta mengimpor .xlsx dengan pratinjau. Perubahan jadwal menghitung ulang jenis hari dan peringatan pengajuan Menunggu. Snapshot Disetujui tetap tersimpan.
 - Verifikasi Task 5: build dan `composer ci:check` lulus. Pest SQLite 279 lulus, 3 tes khusus MySQL dilewati. MySQL 8 lulus 282 tes, termasuk tiga tes konkurensi. Vitest lulus 82 tes. Chromium 360/412/1280 px memverifikasi kalender, impor, 403 Supervisor, navigasi keyboard, serta axe pada layar yang diuji.
-
 - Task 6: Pengaturan Lembur (`156a43e`). Admin dapat mengubah cutoff Kemarin, batas harian/mingguan, dan durasi maksimal. Perubahan batas menghitung ulang peringatan Menunggu per karyawan dan minggu. Snapshot Disetujui ikut dihitung sebagai akumulasi.
 - Verifikasi Task 6: build dan `composer ci:check` lulus. Pest SQLite 294 lulus, 3 tes khusus MySQL dilewati. MySQL 8 lulus 297 tes. Vitest lulus 83 tes. Chromium 360/412/1280 px memverifikasi validasi, fokus, penyimpanan, penerapan pada form publik, 403 Supervisor, dan axe.
+- Task 7: Audit Log (`c4a3377`). Admin dapat memfilter aksi, pelaku, dan tanggal WIB, lalu melihat snapshot sebelum/sesudah yang disaring. Pagination dan tautan kembali mempertahankan filter.
+- Verifikasi Task 7: build dan `composer ci:check` lulus. Pest SQLite 299 lulus dan 3 tes khusus MySQL dilewati. MySQL 8 lulus 302 tes dan Vitest lulus 85 tes. Chromium 360/412/1280 px dan axe lulus untuk layar daftar serta detail yang diuji.
 
 ## In progress
 
-- Fase 5 Task 7–8 serta Fase 6–7 masih terbuka. Fase 5 masih lokal dan CI GitHub terakhir mencakup Fase 4.
+- Fase 5 Task 8 serta Fase 6–7 masih terbuka. Fase 5 masih lokal dan CI GitHub terakhir mencakup Fase 4.
 
 ## Next step
 
-1. Kerjakan Task 7 Audit log. Mulai dengan tes akses Admin, filter aksi/pelaku/tanggal WIB, urutan dengan ID sebagai pemecah seri, serta detail aksi publik.
-2. Audit bentuk payload dan data sensitif pada log historis sebelum menampilkan detail sebelum/sesudah. Pertahankan filter saat pindah halaman.
-3. Lanjut Task 8 untuk verifikasi penuh dan penutupan Fase 5.
+1. Kerjakan Task 8 Step 1: jalankan build, `composer ci:check`, dan suite MySQL 8 lengkap. Cek kompatibilitas shared hosting.
+2. Uji regresi lintas fitur Admin, Supervisor, dan form publik sesuai rencana. Ukur Lighthouse dan catat hasil di Roadmap serta handoff.
+3. Koordinasikan push/CI dan laporkan penutupan Fase 5 sebelum mengajukan rencana Fase 6.
 
 ## Decisions
 

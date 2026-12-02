@@ -114,9 +114,13 @@ Durasi menerima pecahan jam dengan koma atau titik dan dibulatkan ke menit. Dura
 
 **File.** `tests/Feature/Panel/Admin/AuditLogTest.php`, `app/Http/Controllers/Panel/Admin/AuditLogController.php`, `app/Policies/AuditLogPolicy.php`, `resources/js/pages/panel/admin/audit-logs.tsx`, rute dan sidebar.
 
-- [ ] Uji filter aksi, pelaku, dan rentang tanggal WIB, pagination stabil, log tanpa pelaku untuk aksi publik, detail sebelum/sesudah, data sensitif tidak terkirim, serta 403 untuk Supervisor. Jalankan tes target sampai gagal.
-- [ ] Tambahkan daftar dan detail baca-saja di `/panel/admin/audit-logs`. Urutkan `created_at` lalu ID dari terbaru. Gunakan representasi sebelum/sesudah yang aman untuk ditampilkan, termasuk log historis. Tampilkan teks melalui escaping bawaan React.
-- [ ] Tampilkan kartu/tabel, filter yang bertahan saat pagination, dan detail yang dapat diakses dengan keyboard. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): browse the audit log`.
+- [x] Uji filter aksi, pelaku, dan rentang tanggal WIB, pagination stabil, log tanpa pelaku untuk aksi publik, detail sebelum/sesudah, data sensitif tidak terkirim, serta 403 untuk Supervisor. Jalankan tes target sampai gagal.
+- [x] Tambahkan daftar dan detail baca-saja di `/panel/admin/audit-logs`. Urutkan `created_at` lalu ID dari terbaru. Gunakan representasi sebelum/sesudah yang aman untuk ditampilkan, termasuk log historis. Tampilkan teks melalui escaping bawaan React.
+- [x] Tampilkan kartu/tabel, filter yang bertahan saat pagination, dan detail yang dapat diakses dengan keyboard. Jalankan build, tes target dan `composer ci:check`. Commit `feat(admin): browse the audit log`.
+
+Commit `c4a3377`. Build dan `composer ci:check` lulus. Pest SQLite 299 lulus dan tiga tes khusus MySQL dilewati. MySQL 8 lulus 302 tes. Vitest lulus 85 tes. Chromium 360, 412, dan 1280 px memverifikasi filter WIB, pagination, navigasi detail dengan keyboard, tautan kembali, aksi publik, dan 403 Supervisor. Axe lulus pada daftar, detail, dan tabel yang diuji.
+
+Snapshot diizinkan berdasarkan aksi, nama field, dan tipe nilai. Log autentikasi dan aksi lama yang tidak dikenali ditampilkan sebagai ringkasan. NIK, kredensial, IP, dan user agent tidak dikirim melalui props daftar maupun detail.
 
 ### Task 8 — Verifikasi dan penutupan
 
