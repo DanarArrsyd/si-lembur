@@ -52,13 +52,15 @@ Fase N — selesai
 - [x] Test otorisasi lintas departemen (403) untuk semua aksi, termasuk bulk
 
 ## Fase 5 — Area admin
-- [ ] CRUD departemen + nonaktifkan
-- [ ] CRUD karyawan + nonaktifkan + import Excel (preview, error per baris, upsert NIK)
-- [ ] CRUD pengguna (pilih role & departemen, reset password, nonaktifkan)
-- [ ] Kalender libur + hari istirahat mingguan + hitung ulang pengajuan MENUNGGU
-- [ ] Pengaturan (cutoff "kemarin", batas 4/18, max durasi)
-- [ ] Audit log + filter
+- [x] CRUD departemen + nonaktifkan
+- [x] CRUD karyawan + nonaktifkan + import Excel (preview, error per baris, upsert NIK)
+- [x] CRUD pengguna (pilih role & departemen, reset password, nonaktifkan)
+- [x] Kalender libur + hari istirahat mingguan + hitung ulang pengajuan MENUNGGU
+- [x] Pengaturan (cutoff "kemarin", batas 4/18, max durasi)
+- [x] Audit log + filter
 - **Tanya pemilik proyek:** file data karyawan untuk import awal; hari istirahat mingguan (Minggu saja atau Sabtu & Minggu)
+
+Fase 5 ditutup pada 2 Desember 2026. [CI pada commit kode](https://github.com/DanarArrsyd/si-lembur/actions/runs/46913215826) lulus. Hasil verifikasi dan risiko tersisa ada di [rencana Fase 5](superpowers/plans/2026-11-28-fase-5-area-admin.md#task-8--verifikasi-dan-penutupan).
 
 ## Fase 6 — Export Excel
 - **Tanya pemilik proyek:** file template Excel

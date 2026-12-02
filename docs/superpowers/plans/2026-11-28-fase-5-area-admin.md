@@ -124,6 +124,16 @@ Snapshot diizinkan berdasarkan aksi, nama field, dan tipe nilai. Log autentikasi
 
 ### Task 8 — Verifikasi dan penutupan
 
-- [ ] Jalankan build, `composer ci:check`, serta suite MySQL 8 lengkap dengan tes konkurensi. Pastikan implementasi juga sesuai batasan shared hosting.
-- [ ] Uji browser dengan Admin dan Supervisor pada 360, 412, dan 1280 px. Gunakan fixture sintetis untuk impor yang gagal dan berhasil, perpindahan karyawan, reset akun, perubahan kalender/batas, audit log, dan regresi alur publik.
-- [ ] Review diff, ukur ulang Lighthouse mobile form dan cek status, catat hasil di Roadmap/Handoff. Push dan verifikasi job CI. Ajukan rencana Fase 6 setelah laporan penutupan.
+- [x] Jalankan build, `composer ci:check`, serta suite MySQL 8 lengkap dengan tes konkurensi. Pastikan implementasi juga sesuai batasan shared hosting.
+- [x] Uji browser dengan Admin dan Supervisor pada 360, 412, dan 1280 px. Gunakan fixture sintetis untuk impor yang gagal dan berhasil, perpindahan karyawan, reset akun, perubahan kalender/batas, audit log, dan regresi alur publik.
+- [x] Review diff, ukur ulang Lighthouse mobile form dan cek status, catat hasil di Roadmap/Handoff. Push dan verifikasi job CI. Ajukan rencana Fase 6 setelah laporan penutupan.
+
+Fase 5 ditutup pada 2 Desember 2026. Commit kode terakhir `b193905` mengubah kolom masa berlaku kedua pratinjau impor menjadi `DATETIME`. MariaDB 10.6 sebelumnya menambahkan pembaruan waktu otomatis ke kolom pertama bertipe `TIMESTAMP`. Akibatnya, konfirmasi ulang bisa langsung dianggap kedaluwarsa. Tes konfirmasi ulang yang sudah ada membuktikan perbaikan.
+
+- Build dan `composer ci:check` lulus. SQLite 299 lulus dan tiga tes khusus database dilewati. MySQL 8 dan MariaDB 10.6 masing-masing lulus 302 tes, termasuk tiga tes konkurensi. Vitest 85 lulus.
+- Browser dengan data sintetis memverifikasi Admin dan Supervisor pada 360, 412, dan 1280 px. Regresi mencakup impor gagal dan berhasil, perpindahan karyawan dengan snapshot riwayat tetap terbaca, reset sesi, kalender dan batas, audit log, form publik hingga bukti bertanda tangan, persetujuan Supervisor, dan cek status.
+- Lighthouse 13.6.0 mobile mencapai Performance dan Accessibility 100 pada form, Cek Status, dan Cek Status berisi riwayat. JS awal sekitar 148,6 kB gzip pada form dan 127,9 kB pada Cek Status. Target form 90 kB belum tercapai.
+- Pemeriksaan platform Composer serta cache konfigurasi, rute, dan tampilan lulus pada lingkungan lokal. Impor berjalan sinkron dan memakai aset hasil build. MariaDB 10.6 diuji terpisah karena [Hostinger memakai MariaDB di Web dan Cloud Hosting](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/). Verifikasi akun Hostinger dan UAT jaringan pabrik tetap menjadi bagian Fase 7.
+- Job `ci` dan `mysql` lulus pada commit kode `b193905` dengan PHP 8.3 dan Node 22. [GitHub Actions](https://github.com/DanarArrsyd/si-lembur/actions/runs/46913215826).
+
+Usulan Fase 6. Setelah template asli tersedia, petakan lembar dan sel template, lalu implementasikan filter bulan kalender dan scope departemen. Ekspor mencakup pengajuan Disetujui. Tes memeriksa isi dan tipe sel, pembulatan jam, nama file, scope Supervisor/Admin, dan audit.

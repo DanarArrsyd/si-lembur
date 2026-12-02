@@ -1,10 +1,10 @@
 # Handoff — SI-LEMBUR
 
-Updated: 2026-12-02 22:09 WIB by Codex
+Updated: 2026-12-02 22:21 WIB by Codex
 
 ## Goal
 
-Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-5-area-admin.md) yang disetujui pada 28 November 2026.
+Siapkan Fase 6 Export Excel sesuai PRD setelah Fase 5 ditutup. Tunggu template payroll asli dan persetujuan rencana Fase 6.
 
 ## Done
 
@@ -22,15 +22,16 @@ Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-
 - Task 7: Audit Log (`c4a3377`). Admin dapat memfilter aksi, pelaku, dan tanggal WIB, lalu melihat snapshot sebelum/sesudah yang disaring. Pagination dan tautan kembali mempertahankan filter.
 - Verifikasi Task 7: build dan `composer ci:check` lulus. Pest SQLite 299 lulus dan 3 tes khusus MySQL dilewati. MySQL 8 lulus 302 tes dan Vitest lulus 85 tes. Chromium 360/412/1280 px dan axe lulus untuk layar daftar serta detail yang diuji.
 
+- Task 8: Fase 5 ditutup. Commit `b193905` memperbaiki masa berlaku pratinjau impor pada MariaDB. SQLite 299 lulus, MySQL 8 dan MariaDB 10.6 masing-masing 302 lulus, Vitest 85 lulus, dan browser lintas fitur lulus. [CI commit kode Fase 5](https://github.com/DanarArrsyd/si-lembur/actions/runs/46913215826) lulus.
+
 ## In progress
 
-- Fase 5 Task 8 serta Fase 6–7 masih terbuka. Fase 5 masih lokal dan CI GitHub terakhir mencakup Fase 4.
+- Fase 6–7 masih terbuka. Fase 6 menunggu template asli dan persetujuan rencana.
 
 ## Next step
 
-1. Kerjakan Task 8 Step 1: jalankan build, `composer ci:check`, dan suite MySQL 8 lengkap. Cek kompatibilitas shared hosting.
-2. Uji regresi lintas fitur Admin, Supervisor, dan form publik sesuai rencana. Ukur Lighthouse dan catat hasil di Roadmap serta handoff.
-3. Koordinasikan push/CI dan laporkan penutupan Fase 5 sebelum mengajukan rencana Fase 6.
+1. Minta template Excel payroll asli beserta contoh hasil yang diharapkan jika tersedia.
+2. Petakan lembar, sel, format jam, dan perilaku formula. Susun rencana Fase 6 untuk persetujuan sebelum implementasi.
 
 ## Decisions
 
@@ -40,13 +41,12 @@ Selesaikan Fase 5 sesuai [rencana Area Admin](superpowers/plans/2026-11-28-fase-
 - Status publik di `main` mengikuti keputusan tertulis di rencana Fase 3. Halaman sukses memakai tautan bertanda tangan 24 jam.
 - Perubahan kalender memakai lock eksklusif dan mutasi lembur memakai lock bersama. Data kalender, rekalkulasi, dan audit disimpan atomik. Impor memakai pratinjau per Admin dengan masa berlaku 30 menit.
 - Perubahan pengaturan memakai lock eksklusif yang sama dengan kalender. Pengaturan dibaca langsung dari DB di dalam transaksi, cache bersama dihapus setelah commit, dan audit mencatat nilai yang berubah.
-- Cek Roadmap Fase 5 pada penutupan Task 8 sesuai rencana. Status per task tercatat di rencana Fase 5 dan Git.
 
 ## Open issues / risks
 
 - HRD: file data karyawan untuk UAT impor, konfirmasi hari istirahat mingguan, dan template Excel payroll untuk Fase 6.
 - Follow-up audit: konfirmasi privasi Cek Status sebelum data asli dipakai, terapkan keputusan Arial pada `main`, dan verifikasi retensi pratinjau serta konflik kode/nama departemen sebelum impor HRD.
-- Anggaran awal form 90 KB gzip belum tercapai, dengan pengukuran akhir Fase 3 sekitar 147 KB. Ambang Lighthouse mobile tercapai. Uji waktu pengisian karyawan di jaringan pabrik saat UAT.
+- Anggaran awal form 90 KB gzip belum tercapai, dengan pengukuran Task 8 sebesar 148,6 kB. Lighthouse mobile mencapai Performance dan Accessibility 100 pada form dan Cek Status. Uji waktu pengisian karyawan di jaringan pabrik saat UAT.
 - Teks UI Fase 3 yang menunggu konfirmasi tercatat di handoff sebelumnya (`6d6fb7e`). Temuan lintas fase tercatat di bagian akhir rencana Fase 3.
 
 ## Commands
