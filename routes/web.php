@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Panel\Admin\AuditLogController;
 use App\Http\Controllers\Panel\Admin\DepartmentController;
 use App\Http\Controllers\Panel\Admin\EmployeeController;
 use App\Http\Controllers\Panel\Admin\EmployeeImportController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Panel\OvertimeHistoryController;
 use App\Http\Controllers\Public\EmployeeLookupController;
 use App\Http\Controllers\Public\OvertimeFormController;
 use App\Http\Controllers\Public\StatusCheckController;
+use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Holiday;
@@ -96,6 +98,9 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('panel/admin')->name('panel.ad
 
     Route::get('/settings', [OvertimeSettingsController::class, 'index'])->can('viewAny', Setting::class)->name('settings.index');
     Route::patch('/settings', [OvertimeSettingsController::class, 'update'])->can('update', Setting::class)->name('settings.update');
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->can('viewAny', AuditLog::class)->name('audit-logs.index');
+    Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->whereNumber('auditLog')->can('view', 'auditLog')->name('audit-logs.show');
 });
 
 require __DIR__.'/auth.php';

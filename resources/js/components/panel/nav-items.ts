@@ -77,5 +77,10 @@ export const navItems: NavItem[] = [
         roles: admin,
         href: '/panel/admin/settings',
     },
-    { label: 'Audit log', icon: ScrollText, roles: admin },
+    {
+        label: 'Audit log',
+        icon: ScrollText,
+        roles: admin,
+        href: '/panel/admin/audit-logs',
+    },
 ];
